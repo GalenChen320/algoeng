@@ -1,0 +1,45 @@
+# Local work and external datasets
+.algoeng/
+tasks/
+tasks-smoke/
+archives/
+papers/
+data/
+runs/
+results/
+jobs/
+datasets/
+.cache/
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
+*.log
+*.csv
+*.parquet
+*.jsonl
+*.zip
+*.gz
+*.tar
+*.zst
+*.pdf
+*.arrow
+*.sqlite*
+# Python tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+# Editors
+.DS_Store
+.idea/
+.vscode/

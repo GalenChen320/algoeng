@@ -1,0 +1,66 @@
+{
+  "claude-opus-5-5": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "reasoning_effort": "max",
+    "protocol": "chat"
+  },
+  "deepseek-v4.1-flash": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 1000000,
+    "max_output_tokens": 384000,
+    "reasoning_effort": "max",
+    "protocol": "chat"
+  },
+  "glm-5.3": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "reasoning_effort": "max",
+    "protocol": "chat"
+  },
+  "gpt-6.1-sol": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 1050000,
+    "max_output_tokens": 128000,
+    "reasoning_effort": "xhigh",
+    "protocol": "responses"
+  },
+  "grok-4.7": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 500000,
+    "max_output_tokens": 499999,
+    "reasoning_effort": "xhigh",
+    "protocol": "chat"
+  },
+  "hy4": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 960000,
+    "max_output_tokens": 128000,
+    "reasoning_effort": "high",
+    "protocol": "chat"
+  },
+  "kimi-k3.1-pro": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 1048576,
+    "max_output_tokens": 131072,
+    "reasoning_effort": "max",
+    "protocol": "chat"
+  },
+  "minimax-m3.1-flash": {
+    "harness": "opencode",
+    "version": "1.19.5",
+    "context_window": 1000000,
+    "max_output_tokens": 524288,
+    "reasoning_effort": "max",
+    "protocol": "chat"
+  }
+}

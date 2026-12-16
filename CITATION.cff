@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use AlgoEng, please cite the accompanying manuscript."
+type: software
+title: AlgoEng
+license: MIT
+authors:
+  - name: AlgoEng contributors
+preferred-citation:
+  type: unpublished
+  title: "AlgoEng: Can LLM Agents Speed Up Published Algorithm Implementations?"
+  authors:
+    - name: AlgoEng contributors
+  year: 2026
