@@ -2,7 +2,7 @@
 
 **Can LLM Agents Speed Up Published Algorithm Implementations?**
 
-[arXiv (coming soon)](#citation) · [GitHub code](https://github.com/GalenChen320/algoeng) · [Hugging Face tasks](https://huggingface.co/datasets/GalenChen430/AlgoEng) · [Experimental results](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results)
+[arXiv (coming soon)](#citation) · [Hugging Face tasks](https://huggingface.co/datasets/GalenChen430/AlgoEng) · [Experimental results](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results)
 
 [Run the analysis](analysis/README.md) · [Run an agent](docs/running.md) · [Get the datasets](docs/datasets.md) · [中文指南](docs/zh.md) · [Cite](#citation)
 
@@ -45,7 +45,7 @@ We ran eight models in OpenCode, allowing four hours for each of three independe
 - **Mean** and **Every** count tasks where at least two of three attempts reached 2×. Each qualifying attempt must reach the threshold on the geometric mean across inputs (Mean) or on every input individually (Every).
 - **USD** is the mean API cost per attempt at list prices, including failed attempts. It excludes the sandbox and verifier.
 
-These comparisons apply to the packaged baselines, hardware and workloads used in the study. Eight baselines use a replacement solver. The [results dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results) contains the measurements, annotations and final source snapshots for all 1,224 attempts, including failures. See [how to read the score](#how-to-read-the-score) for the timing protocol.
+Eight of the 51 packaged baselines use a replacement solver. The [results dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results) contains the measurements, annotations and final source snapshots for all 1,224 attempts, including failures. See [how to read the score](#how-to-read-the-score) for the timing protocol.
 
 ## Start here
 
