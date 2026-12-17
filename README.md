@@ -2,7 +2,7 @@
 
 **Can LLM Agents Speed Up Published Algorithm Implementations?**
 
-[arXiv (coming soon)](#citation) · [GitHub code](https://github.com/GalenChen320/algoeng) · [Hugging Face tasks](https://huggingface.co/datasets/GalenChen430/AlgoEng) · [Experimental results (coming soon)](#results)
+[arXiv (coming soon)](#citation) · [GitHub code](https://github.com/GalenChen320/algoeng) · [Hugging Face tasks](https://huggingface.co/datasets/GalenChen430/AlgoEng) · [Experimental results](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results)
 
 [Run the analysis](analysis/README.md) · [Run an agent](docs/running.md) · [Get the datasets](docs/datasets.md) · [中文指南](docs/zh.md) · [Cite](#citation)
 
@@ -45,7 +45,7 @@ We ran eight models in OpenCode, allowing four hours for each of three independe
 - **Mean** and **Every** count tasks where at least two of three attempts reached 2×. Each qualifying attempt must reach the threshold on the geometric mean across inputs (Mean) or on every input individually (Every).
 - **USD** is the mean API cost per attempt at list prices, including failed attempts. It excludes the sandbox and verifier.
 
-These comparisons apply to the packaged baselines, hardware and workloads used in the study. Eight baselines use a replacement solver. The per-run measurements and annotations will be released separately. See [how to read the score](#how-to-read-the-score) for the timing protocol.
+These comparisons apply to the packaged baselines, hardware and workloads used in the study. Eight baselines use a replacement solver. The [results dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results) contains the measurements, annotations and final source snapshots for all 1,224 attempts, including failures. See [how to read the score](#how-to-read-the-score) for the timing protocol.
 
 ## Start here
 
@@ -56,11 +56,11 @@ python3 -m unittest discover -s tests
 python3 -m algoeng --help
 ```
 
-This repository contains the code and documentation. The [task dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng) supplies the environments, generators, inputs and verification tools. The separate results dataset is pending release.
+This repository contains the code and documentation. The [task dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng) supplies the environments, generators, inputs and verification tools. The [results dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results) supplies the 18 CSV files for offline analysis and a separate archive for each submission.
 
 ### Recompute the paper tables
 
-With the results snapshot available locally, set `RESULTS_DIR` to the directory containing its `manifest.json`. This path runs offline without Docker, API keys or task downloads.
+For a [direct download from Hugging Face](docs/datasets.md#hugging-face), only the 18 CSV files and their manifest are needed. If you already have a local results snapshot, set `RESULTS_DIR` to the directory containing its `manifest.json`. This path runs offline without Docker, API keys or task downloads.
 
 ```bash
 python3 -m venv .venv

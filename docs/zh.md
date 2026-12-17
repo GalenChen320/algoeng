@@ -8,10 +8,10 @@ AlgoEng 研究大模型编程智能体能否进一步加速已发表算法论文
 | --- | --- |
 | GitHub | 通用运行器、模型配置、评分、复算代码、测试和文档 |
 | [Hugging Face 任务集](https://huggingface.co/datasets/GalenChen430/AlgoEng) | 51 道正式题、1 道合成测试题、题面、环境、生成器、判题器、输入、答案和元数据 |
-| Hugging Face 结果集 | 论文复算依赖的测量记录、标注和统计输入 |
+| [Hugging Face 结果集](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results) | 论文复算所需的 18 个 CSV 文件，以及 1,224 次尝试的最终提交源码 |
 | 本地 PDF 目录 | 从有权使用的来源获得的论文原文，按 `<task_id>.pdf` 命名 |
 
-任务集已公开，`archives/` 只存放 51 道正式题，`smoke/` 单独存放合成测试题。实验结果集待发布。以下命令在仓库根目录运行。`TASKS_DIR` 和 `RESULTS_DIR` 各自指向包含 `manifest.json` 的本地数据集根目录。解包、日志和计算输出默认写入被 Git 忽略的 `.algoeng/`。
+任务集已公开，`archives/` 只存放 51 道正式题，`smoke/` 单独存放合成测试题。复算论文只需结果集的 18 个 CSV 文件和 `manifest.json`，无需下载源码包。以下命令在仓库根目录运行。`TASKS_DIR` 和 `RESULTS_DIR` 各自指向包含 `manifest.json` 的本地数据集根目录。解包、日志和计算输出默认写入被 Git 忽略的 `.algoeng/`。
 
 ## 先检查安装
 
@@ -23,6 +23,8 @@ python3 -m algoeng --help
 这两条命令只需要 Python 3.11 及以上版本。测试用临时构造的数据，不调用模型，也不启动 Docker。
 
 ## 复算论文
+
+直接从 Hugging Face 复算可参考[下载命令](datasets.md#hugging-face)。已有本地结果集时，在仓库根目录运行以下命令。
 
 ```bash
 python3 -m venv .venv

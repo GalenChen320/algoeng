@@ -1,6 +1,6 @@
 # Datasets and integrity
 
-Commands take either a local directory containing `manifest.json` or an explicit Hugging Face dataset ID and full 40-character commit SHA. The task and result snapshots have separate IDs and manifests. The [task dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng) is public. Use a local results snapshot until the results dataset is released. No command guesses a dataset name or falls back to a moving branch.
+Commands take either a local directory containing `manifest.json` or an explicit Hugging Face dataset ID and full 40-character commit SHA. The task and result snapshots have separate IDs and manifests. Both the [task dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng) and the [results dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results) are public. No command guesses a dataset name or falls back to a moving branch.
 
 ## Local layout
 
@@ -21,6 +21,8 @@ RESULTS_DIR/
   evidence/
     pairs.csv
     ...
+  provenance.json
+  submissions/<model>/<task>/trial_<trial>.tar.gz
 PAPERS_DIR/
   <task_id>.pdf
 ```
@@ -59,9 +61,12 @@ python -m algoeng prepare "$TASK_ID" --papers-dir "$PAPERS_DIR" \
   --repo-id "$TASKS_REPO" --revision "$TASKS_SHA"
 ```
 
-Once the results dataset is released, use its own dataset ID and full commit SHA.
+Use the following [results revision](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results/tree/e512bfd8f73f502a3b9f70ee49eca5ddb5f425d7) to reproduce the paper tables. Only the 18 CSV files and `manifest.json` are downloaded. The `submissions/` archives and `provenance.json` are optional for source inspection.
 
 ```bash
+python -m pip install -r requirements/analysis.txt -r requirements/hub.txt
+RESULTS_REPO=GalenChen430/AlgoEng-Results
+RESULTS_SHA=e512bfd8f73f502a3b9f70ee49eca5ddb5f425d7
 python -m algoeng reproduce --repo-id "$RESULTS_REPO" --revision "$RESULTS_SHA" \
   --out .algoeng/hub-analysis
 ```
