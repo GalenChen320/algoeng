@@ -68,6 +68,20 @@ class ReleaseTests(unittest.TestCase):
         prepare(ds, [SMOKE], self.out)
         audit(ds, [SMOKE], self.out)
 
+    def test_results_pins_are_specific_to_the_dataset_and_manifest(self):
+        write_manifest(self.hub, "results", {})
+        path = self.hub / "manifest.json"
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        with patch.dict(MANIFEST_SHA256, results=sha):
+            Dataset("results", source=self.hub)
+        with patch("algoeng.dataset.LEGACY_RESULTS_SHA256", sha):
+            self.assertFalse(Dataset("results", source=self.hub).legacy_tasks)
+            with self.assertRaisesRegex(ValueError, "Unrecognized tasks manifest"):
+                Dataset("tasks", source=self.hub)
+            path.write_bytes(path.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "Unrecognized results manifest"):
+                Dataset("results", source=self.hub)
+
     def test_roundtrip_and_tamper(self):
         ds = self.snapshot()
         prepare(ds, [SMOKE], self.out)

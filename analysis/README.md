@@ -37,7 +37,8 @@ The review labels and report-screen judgments are recorded observations. The off
 
 The [archive utilities](archive/) document how to derive additional evidence if you have authorized local access to the underlying logs, submissions and baseline inventories. These private inputs are excluded from the public snapshots.
 
-- `extract_activity.py` counts OpenCode events and checks optional reviewed estimates. `text_overlap.py` compares 12-token sequences against the paper and a decoy with `pdftotext`.
+- `extract_activity.py` counts OpenCode events and checks optional reviewed estimates. Pass `--tool-events PATH` to write one row per tool call in log order. Each row contains the attempt key, sequence number, tool, status and elapsed milliseconds. Missing durations stay blank.
+- `text_overlap.py` compares 12-token sequences against the paper and a decoy with `pdftotext`.
 - `judge_packets.py` reads the archive manifest, submission tar files, original task descriptions and baseline inventories. It masks names, ranks changed files and excerpts the source. Exact packet reconstruction additionally requires the original baseline reference index.
 - `review.py PACKET` renders the [rubric](rubric.txt) and masked prompt. With `--annotation FILE` it checks the returned JSON labels and verifies a cited substring against a visible source line. These tools keep the review local. Examine all excerpts before sharing them.
 - The first pass used GPT-6.1-Sol at low reasoning effort. For each task and model the repeat index is one plus the SHA-256 of the UTF-8 string `TASK__MODEL__r` interpreted as a big-endian integer modulo three. The same reviewer saw that packet again at medium effort, without the first label. Agreement measures repeatability of the review. It does not provide an independent ground truth. The source labels have no effect on scoring.

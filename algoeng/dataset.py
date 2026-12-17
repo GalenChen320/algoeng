@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 from .bundles import PAPER, SMOKE, archive_path, digest
-from .release import LEGACY_TASKS_SHA256, MANIFEST_SHA256
+from .release import LEGACY_RESULTS_SHA256, LEGACY_TASKS_SHA256, MANIFEST_SHA256
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".algoeng"
@@ -52,7 +52,8 @@ class Dataset:
         raw = self.fetch("manifest.json").read_bytes()
         checksum = hashlib.sha256(raw).hexdigest()
         self.legacy_tasks = kind == "tasks" and checksum == LEGACY_TASKS_SHA256
-        if checksum != MANIFEST_SHA256[kind] and not self.legacy_tasks:
+        legacy_results = kind == "results" and checksum == LEGACY_RESULTS_SHA256
+        if checksum != MANIFEST_SHA256[kind] and not (self.legacy_tasks or legacy_results):
             raise ValueError(f"Unrecognized {kind} manifest. Check the dataset and code releases.")
         self.index = json.loads(raw)
         if self.index["kind"] != kind or self.index["schema"] != 1:

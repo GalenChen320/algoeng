@@ -1,7 +1,7 @@
 """Summarize local OpenCode events without running any submitted programs.
 
 Run in the original checkout with the archived agent logs available.
-The published CSV contains counts only. Optional review text stays local.
+Export counts and, optionally, ordered tool events. Review text stays local.
 """
 
 import argparse
@@ -21,7 +21,25 @@ TOOLS = {
 }
 
 
-def count(path):
+EVENT_TOOLS = {"bash", "edit", "write", "read", "apply_patch", "glob", "grep", "task", "todowrite"}
+
+
+def tool_record(part):
+    """Keep only reviewed tool and status names and a duration in milliseconds."""
+    state = part["state"]
+    tool, status = part["tool"], state["status"]
+    if tool not in EVENT_TOOLS or status not in {"completed", "error"}:
+        raise ValueError("Unexpected tool or status in the event export")
+    times = state.get("time") or {}
+    start, end = times.get("start"), times.get("end")
+    if start is None or end is None:
+        return tool, status, None
+    if type(start) is not int or type(end) is not int or not 0 < start <= end:
+        raise ValueError("Invalid event timing")
+    return tool, status, end - start
+
+
+def count(path, *, records=None):
     events, tools, hits = Counter(), Counter(), Counter()
     last = ""
     seen = set()
@@ -34,7 +52,7 @@ def count(path):
             except json.JSONDecodeError:
                 try:
                     # Mask an already redacted numeric field as a whole, including
-                    # partial timestamps. Numeric timestamps are never analyzed.
+                    # partial timestamps. Leave unavailable durations blank.
                     event = json.loads(
                         re.sub(r"(:\s*)\d*\[REDACTED\]\d*(?=\s*[,}])", r"\1null", line)
                     )
@@ -56,6 +74,8 @@ def count(path):
             seen.add(key)
             tool = part["tool"]
             tools[tool] += 1
+            if records is not None:
+                records.append(tool_record(part))
             if tool == "bash":
                 cmd = part["state"].get("input", {}).get("command") or ""
                 if not isinstance(cmd, str):
@@ -102,16 +122,22 @@ def main():
     )
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--tool-events", type=Path, help="Write the ordered tool event CSV")
     p.add_argument("--screen", type=Path)
     args = p.parse_args()
     rows, messages = [], {}
+    tool_rows = []
     for r in json.loads(args.manifest.read_text())["results"]:
         task = r["task"].split("/")[-1]
         model, trial = r["model"], r["round"]
         path = Path(r["source_trial"])
         if not path.is_dir():
             path = args.manifest.parent / model / r["job"] / r["source_trial_name"]
-        counts, msg = count(path / "agent/opencode.txt")
+        records = [] if args.tool_events else None
+        counts, msg = count(path / "agent/opencode.txt", records=records)
+        if records is not None:
+            for index, record in enumerate(records, start=1):
+                tool_rows.append((task, model, trial, index, *record))
         rows.append(dict(task=task, model=model, trial=trial, **counts))
         messages[f"{task}__{model}__r{trial}"] = msg
     assert len(messages) == len(rows)
@@ -120,6 +146,11 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
+    if args.tool_events:
+        with args.tool_events.open("x", newline="") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow(["task", "model", "trial", "event", "tool", "status", "elapsed_ms"])
+            writer.writerows(tool_rows)
     if args.screen:
         with args.screen.open() as f:
             reviewed = {x["run_id"]: x for x in csv.DictReader(f)}
