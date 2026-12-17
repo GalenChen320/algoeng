@@ -37,6 +37,11 @@ PAPER = "environment/paper.pdf"
 SMOKE = "smoke_001"
 
 
+def archive_path(name: str) -> str:
+    directory = "smoke" if name == SMOKE else "archives"
+    return f"{directory}/{name}.zip"
+
+
 def digest(path: Path):
     with path.open("rb") as f:
         return {
@@ -70,7 +75,8 @@ def export_results(source: Path, out: Path):
 
 def archive_task(source: Path, out: Path, papers: Path):
     name = source.name
-    archive = out / "archives" / (name + ".zip")
+    archive = out / archive_path(name)
+    archive.parent.mkdir(exist_ok=True)
     members = {}
     excluded = {".git", ".env", "__pycache__", ".DS_Store", ".venv", ".cache"}
     with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
@@ -126,7 +132,6 @@ def export_tasks(tasks: Path, smoke: Path, catalog: Path, out: Path, papers: Pat
         raise ValueError("Keep the private PDF cache outside the dataset")
     out.mkdir(parents=True, exist_ok=False)
     papers.mkdir(parents=True, exist_ok=False)
-    (out / "archives").mkdir()
     shutil.copyfile(catalog, out / "tasks.csv")
     files = {"tasks.csv": digest(out / "tasks.csv")}
     members = {}
@@ -137,5 +142,5 @@ def export_tasks(tasks: Path, smoke: Path, catalog: Path, out: Path, papers: Pat
         for future in work:
             name, file_spec, task = future.result()
             members[name] = task
-            files[f"archives/{name}.zip"] = file_spec
+            files[archive_path(name)] = file_spec
     write_manifest(out, "tasks", files, members)

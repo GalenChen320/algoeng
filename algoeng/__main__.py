@@ -65,7 +65,7 @@ def main(argv=None):
             with ds.get("tasks.csv").open(encoding="utf-8", newline="") as f:
                 for row in csv.DictReader(f):
                     name = row["task_id"]
-                    size = ds.index["files"][f"archives/{name}.zip"]["bytes"] / 2**20
+                    size = ds.index["files"][ds.archive_name(name)]["bytes"] / 2**20
                     print(f"{name:<16} {row['language']:<7} {size:7.1f} MiB   {row['paper']}")
         else:
             if args.all == bool(args.tasks):

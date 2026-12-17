@@ -10,8 +10,8 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
-from .bundles import PAPER, SMOKE, digest
-from .release import MANIFEST_SHA256
+from .bundles import PAPER, SMOKE, archive_path, digest
+from .release import LEGACY_TASKS_SHA256, MANIFEST_SHA256
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".algoeng"
@@ -50,7 +50,9 @@ class Dataset:
         self.source = Path(source).resolve() if source else None
         self.repo_id, self.revision = repo_id, revision
         raw = self.fetch("manifest.json").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256[kind]:
+        checksum = hashlib.sha256(raw).hexdigest()
+        self.legacy_tasks = kind == "tasks" and checksum == LEGACY_TASKS_SHA256
+        if checksum != MANIFEST_SHA256[kind] and not self.legacy_tasks:
             raise ValueError(f"Unrecognized {kind} manifest. Check the dataset and code releases.")
         self.index = json.loads(raw)
         if self.index["kind"] != kind or self.index["schema"] != 1:
@@ -76,6 +78,11 @@ class Dataset:
     def get(self, name):
         spec = self.index["files"][name]
         return verify(self.fetch(name), spec)
+
+    def archive_name(self, task):
+        if task == SMOKE and self.legacy_tasks:
+            return f"archives/{SMOKE}.zip"
+        return archive_path(task)
 
 
 @contextmanager
@@ -146,7 +153,7 @@ def prepare(ds, names, dest, papers=None, *, without_papers=False):
             verify(papers / (name + ".pdf"), ds.index["tasks"][name][PAPER])
     for name in names:
         files = ds.index["tasks"][name]
-        archive = ds.get(f"archives/{name}.zip")
+        archive = ds.get(ds.archive_name(name))
         with staging(dest / name) as stage:
             unpack(archive, stage, files)
             if PAPER in files and not without_papers:

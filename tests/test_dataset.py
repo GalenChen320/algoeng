@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
-from algoeng.bundles import SMOKE, archive_task, write_manifest
+from algoeng.bundles import SMOKE, archive_path, archive_task, write_manifest
 from algoeng.dataset import Dataset, audit, prepare, relative, staging, unpack
 from algoeng.release import MANIFEST_SHA256
 
@@ -19,10 +19,10 @@ class ReleaseTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
         self.hub = self.base / "dataset"
-        (self.hub / "archives").mkdir(parents=True)
+        self.hub.mkdir()
         self.out = self.base / "prepared"
 
-    def snapshot(self, name=SMOKE):
+    def snapshot(self, name=SMOKE, *, legacy=False):
         task = self.base / name
         papers = self.base / "pdfs"
         papers.mkdir()
@@ -42,10 +42,31 @@ class ReleaseTests(unittest.TestCase):
             path.write_text(text)
         (task / "tests/test.sh").chmod(0o755)
         _, spec, members = archive_task(task, self.hub, papers)
-        write_manifest(self.hub, "tasks", {f"archives/{name}.zip": spec}, {name: members})
+        key = archive_path(name)
+        if legacy:
+            old = f"archives/{name}.zip"
+            (self.hub / "archives").mkdir()
+            (self.hub / key).rename(self.hub / old)
+            key = old
+        write_manifest(self.hub, "tasks", {key: spec}, {name: members})
         sha = hashlib.sha256((self.hub / "manifest.json").read_bytes()).hexdigest()
+        if legacy:
+            with patch("algoeng.dataset.LEGACY_TASKS_SHA256", sha):
+                return Dataset("tasks", source=self.hub)
         with patch.dict(MANIFEST_SHA256, tasks=sha):
             return Dataset("tasks", source=self.hub)
+
+    def test_smoke_is_separate(self):
+        ds = self.snapshot()
+        self.assertEqual(ds.archive_name(SMOKE), "smoke/smoke_001.zip")
+        self.assertFalse((self.hub / "archives/smoke_001.zip").exists())
+        self.assertEqual(ds.archive_name("example"), "archives/example.zip")
+
+    def test_legacy_smoke_snapshot(self):
+        ds = self.snapshot(legacy=True)
+        self.assertTrue(ds.legacy_tasks)
+        prepare(ds, [SMOKE], self.out)
+        audit(ds, [SMOKE], self.out)
 
     def test_roundtrip_and_tamper(self):
         ds = self.snapshot()
@@ -81,7 +102,7 @@ class ReleaseTests(unittest.TestCase):
         ds = self.snapshot()
         with self.assertRaises(ValueError):
             Dataset("tasks", source=self.hub)
-        path = self.hub / f"archives/{SMOKE}.zip"
+        path = self.hub / f"smoke/{SMOKE}.zip"
         path.write_bytes(b"x" * path.stat().st_size)
         with self.assertRaises(ValueError):
             prepare(ds, [SMOKE], self.out)
@@ -102,7 +123,7 @@ class ReleaseTests(unittest.TestCase):
             prepare(ds, [SMOKE], self.out)
         self.assertEqual(
             [x.kwargs["filename"] for x in mock.call_args_list],
-            ["manifest.json", f"archives/{SMOKE}.zip"],
+            ["manifest.json", f"smoke/{SMOKE}.zip"],
         )
         self.assertTrue(
             all(

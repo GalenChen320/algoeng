@@ -24,7 +24,7 @@ python3 -m unittest discover -s tests
 python3 -m algoeng --help
 ```
 
-**Release layout.** This repository contains the code. The task dataset contains task descriptions, environments, generators, checkers, development inputs and held-out tests. The results dataset contains the measurements and annotations used in the paper. Both datasets are distributed separately. Their public Hugging Face IDs are pending. Local snapshots work with the same commands today.
+**Release layout.** This repository contains the code. The [task dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng) contains task descriptions, environments, generators, checkers, development inputs and held-out tests. The results dataset contains the measurements and annotations used in the paper. The task dataset is public. The separate results dataset is pending release.
 
 ### Recompute the paper tables
 
@@ -41,15 +41,15 @@ Open `.algoeng/analysis/tables/main_results.tex` and `.algoeng/analysis/data/ana
 
 ### Try the pipeline on a small task
 
-Set `TASKS_DIR` to the **external task dataset** directory. The synthetic prime-counting task has no paper dependency and is excluded from the benchmark. Preparing a task only verifies and extracts files.
+Set `TASKS_DIR` to the **external task dataset** directory. The synthetic prime-counting task has no paper dependency. Keep it in `.algoeng/smoke` so it stays separate from benchmark runs. Preparing a task only verifies and extracts files.
 
 ```bash
 python3 -m algoeng list --source "$TASKS_DIR"
-python3 -m algoeng prepare smoke_001 --source "$TASKS_DIR"
-python3 -m algoeng verify smoke_001 --source "$TASKS_DIR"
+python3 -m algoeng prepare smoke_001 --source "$TASKS_DIR" --tasks-dir .algoeng/smoke
+python3 -m algoeng verify smoke_001 --source "$TASKS_DIR" --tasks-dir .algoeng/smoke
 ```
 
-For Hugging Face, install [the Hub dependency](requirements/hub.txt) and replace `--source "$TASKS_DIR"` with `--repo-id "$TASKS_REPO" --revision "$TASKS_SHA"`. The [dataset guide](docs/datasets.md) describes the same option for results, how to supply source PDFs, and which files are downloaded.
+For Hugging Face, install [the Hub dependency](requirements/hub.txt), set `TASKS_REPO=GalenChen430/AlgoEng`, copy the full dataset commit SHA into `TASKS_SHA` and replace `--source "$TASKS_DIR"` with `--repo-id "$TASKS_REPO" --revision "$TASKS_SHA"`. The [dataset guide](docs/datasets.md) describes the same option for results, how to supply source PDFs, and which files are downloaded.
 
 [Continue to the execution guide](docs/running.md) for Linux, Docker, Harbor, a no-model run, OpenCode configuration, frozen-submission evaluation and scoring.
 

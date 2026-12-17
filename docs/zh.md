@@ -7,11 +7,11 @@ AlgoEng 研究大模型编程智能体能否进一步加速已发表算法论文
 | 位置 | 内容 |
 | --- | --- |
 | GitHub | 通用运行器、模型配置、评分、复算代码、测试和文档 |
-| Hugging Face 任务集 | 51 道正式题、1 道合成测试题、题面、环境、生成器、判题器、输入、答案和元数据 |
+| [Hugging Face 任务集](https://huggingface.co/datasets/GalenChen430/AlgoEng) | 51 道正式题、1 道合成测试题、题面、环境、生成器、判题器、输入、答案和元数据 |
 | Hugging Face 结果集 | 论文复算依赖的测量记录、标注和统计输入 |
 | 本地 PDF 目录 | 从有权使用的来源获得的论文原文，按 `<task_id>.pdf` 命名 |
 
-两个 Hugging Face 数据集的公开地址尚未确定。以下命令在仓库根目录运行。`TASKS_DIR` 和 `RESULTS_DIR` 各自指向包含 `manifest.json` 的本地数据集根目录。解包、日志和计算输出默认写入被 Git 忽略的 `.algoeng/`。
+任务集已公开，`archives/` 只存放 51 道正式题，`smoke/` 单独存放合成测试题。实验结果集待发布。以下命令在仓库根目录运行。`TASKS_DIR` 和 `RESULTS_DIR` 各自指向包含 `manifest.json` 的本地数据集根目录。解包、日志和计算输出默认写入被 Git 忽略的 `.algoeng/`。
 
 ## 先检查安装
 
@@ -37,11 +37,11 @@ python -m algoeng reproduce --source "$RESULTS_DIR"
 
 ```bash
 python3 -m algoeng list --source "$TASKS_DIR"
-python3 -m algoeng prepare smoke_001 --source "$TASKS_DIR"
-python3 -m algoeng verify smoke_001 --source "$TASKS_DIR"
+python3 -m algoeng prepare smoke_001 --source "$TASKS_DIR" --tasks-dir .algoeng/smoke
+python3 -m algoeng verify smoke_001 --source "$TASKS_DIR" --tasks-dir .algoeng/smoke
 ```
 
-正式任务还需提供 `--papers-dir "$PAPERS_DIR"`。仅查看题目、生成器和判题代码时，可加 `--without-papers --tasks-dir .algoeng/inspect`。公开后，安装 `requirements/hub.txt` 中的依赖，即可把 `--source` 参数替换为 `--repo-id "$TASKS_REPO" --revision "$TASKS_SHA"`，结果集同理。版本参数使用完整的 40 位提交哈希。
+正式任务还需提供 `--papers-dir "$PAPERS_DIR"`。仅查看题目、生成器和判题代码时，可加 `--without-papers --tasks-dir .algoeng/inspect`。从 Hugging Face 下载时，安装 `requirements/hub.txt` 中的依赖，设置 `TASKS_REPO=GalenChen430/AlgoEng`，将任务集的完整 40 位提交哈希赋给 `TASKS_SHA`。把 `--source "$TASKS_DIR"` 替换为 `--repo-id "$TASKS_REPO" --revision "$TASKS_SHA"`，详见[下载示例](datasets.md#hugging-face)。
 
 运行器要求 Linux x86-64、Python 3.12、Docker 和 Compose。按[运行指南](running.md)依次完成环境检查、合成任务测试、模型配置和正式运行。默认一次执行一个任务，只绑定本次运行的进程和容器。无需修改主机全局 CPU 配置。真实模型运行会产生费用。
 

@@ -1,6 +1,6 @@
 # Datasets and integrity
 
-Commands take either a local directory containing `manifest.json` or an explicit Hugging Face dataset ID and full 40-character commit SHA. The task and result snapshots have separate IDs and manifests. Until public IDs are assigned, use local snapshots. No command guesses a dataset name or falls back to a moving branch.
+Commands take either a local directory containing `manifest.json` or an explicit Hugging Face dataset ID and full 40-character commit SHA. The task and result snapshots have separate IDs and manifests. The [task dataset](https://huggingface.co/datasets/GalenChen430/AlgoEng) is public. Use a local results snapshot until the results dataset is released. No command guesses a dataset name or falls back to a moving branch.
 
 ## Local layout
 
@@ -10,6 +10,7 @@ TASKS_DIR/
   tasks.csv
   archives/
     <task_id>.zip
+  smoke/
     smoke_001.zip
 RESULTS_DIR/
   manifest.json
@@ -32,7 +33,7 @@ python -m algoeng prepare "$TASK_ID" --source "$TASKS_DIR" --papers-dir "$PAPERS
 python -m algoeng verify "$TASK_ID" --source "$TASKS_DIR"
 ```
 
-Choose `TASK_ID` from the list. Pass multiple IDs in one call or use `--all` for all 51 paper tasks. The smoke task is always selected separately. The full task tree needs about 32 GiB before accounting for compressed downloads, Docker images, temporary files and jobs.
+Choose `TASK_ID` from the list. Pass multiple IDs in one call or use `--all` for all 51 paper tasks. Prepare `smoke_001` separately with `--tasks-dir .algoeng/smoke` to keep it out of benchmark runs. The loader also accepts the original release that stored this ZIP in `archives/`. The full task tree needs about 32 GiB before accounting for compressed downloads, Docker images, temporary files and jobs.
 
 To inspect task sources without a PDF, use an independent directory.
 
@@ -45,13 +46,22 @@ Inspection trees are incomplete. Full verification and prebuilding require the p
 
 ## Hugging Face
 
-Install `python -m pip install -r requirements/hub.txt`. Set the two dataset IDs and commit SHAs in the shell when the releases are available. For a gated dataset, use an existing Hub login or provide `HF_TOKEN` in the process environment.
+Install `python -m pip install -r requirements/hub.txt`. The example below resolves the task dataset revision once. Save the printed SHA for future runs.
 
 ```bash
+export TASKS_REPO=GalenChen430/AlgoEng
+TASKS_SHA=$(python -c 'import os; from huggingface_hub import HfApi; print(HfApi().dataset_info(os.environ["TASKS_REPO"]).sha)')
+echo "$TASKS_SHA"
 python -m algoeng list --repo-id "$TASKS_REPO" --revision "$TASKS_SHA"
-python -m algoeng prepare smoke_001 --repo-id "$TASKS_REPO" --revision "$TASKS_SHA"
+python -m algoeng prepare smoke_001 --tasks-dir .algoeng/smoke \
+  --repo-id "$TASKS_REPO" --revision "$TASKS_SHA"
 python -m algoeng prepare "$TASK_ID" --papers-dir "$PAPERS_DIR" \
   --repo-id "$TASKS_REPO" --revision "$TASKS_SHA"
+```
+
+Once the results dataset is released, use its own dataset ID and full commit SHA.
+
+```bash
 python -m algoeng reproduce --repo-id "$RESULTS_REPO" --revision "$RESULTS_SHA" \
   --out .algoeng/hub-analysis
 ```

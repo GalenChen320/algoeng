@@ -13,7 +13,7 @@ python tools/pack.py tasks --tasks "$INPUT_TASKS" --smoke "$INPUT_SMOKE" \
 python tools/pack.py results --data "$INPUT_DATA" --out "$STAGE/results"
 ```
 
-The task command writes one ZIP per task and a manifest with individual file hashes. Original PDFs go to `PRIVATE_PAPERS` outside both datasets. Keep this directory private. The results command copies only the [named analysis inputs](../algoeng/bundles.py). Both commands print the SHA-256 of the corresponding manifest.
+The task command writes the 51 benchmark ZIPs to `archives/`, the pipeline check to `smoke/smoke_001.zip` and a manifest with individual file hashes. Original PDFs go to `PRIVATE_PAPERS` outside both datasets. Keep this directory private. The results command copies only the [named analysis inputs](../algoeng/bundles.py). Both commands print the SHA-256 of the corresponding manifest.
 
 Review staged source, provenance, rights and the terms for upstream code, patches, inputs derived from external sources and annotations. Preserve third-party notices. Check the actual selected files for identifying details and secrets. Include a dataset card in each root, with the schema, retrieval instructions, known limitations and applicable terms. The MIT license on this repository covers its original code. Determine terms for each dataset separately.
 

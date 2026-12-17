@@ -21,10 +21,10 @@ The version snapshot targets Linux and Python 3.12. [Direct dependencies](../req
 Use the local or [Hub dataset workflow](datasets.md). Skip the first command if the smoke task is already prepared.
 
 ```bash
-python -m algoeng prepare smoke_001 --source "$TASKS_DIR"
-python -m algoeng verify smoke_001 --source "$TASKS_DIR"
-python harness/prebuild.py -j 1 smoke_001
-bash harness/run.sh -a nop -i '*smoke_001' --job-name smoke-nop
+python -m algoeng prepare smoke_001 --source "$TASKS_DIR" --tasks-dir .algoeng/smoke
+python -m algoeng verify smoke_001 --source "$TASKS_DIR" --tasks-dir .algoeng/smoke
+python harness/prebuild.py --tasks-dir .algoeng/smoke -j 1 smoke_001
+ALGOENG_TASKS_DIR=.algoeng/smoke bash harness/run.sh -a nop -i '*smoke_001' --job-name smoke-nop
 python harness/analyze.py .algoeng/runs/smoke-nop --cases
 ```
 
