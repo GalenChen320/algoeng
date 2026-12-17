@@ -61,15 +61,17 @@ python -m algoeng prepare "$TASK_ID" --papers-dir "$PAPERS_DIR" \
   --repo-id "$TASKS_REPO" --revision "$TASKS_SHA"
 ```
 
-Use the following [results revision](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results/tree/e512bfd8f73f502a3b9f70ee49eca5ddb5f425d7) to reproduce the paper tables. Only the 18 CSV files and `manifest.json` are downloaded. The `submissions/` archives and `provenance.json` are optional for source inspection.
+Use the following [results revision](https://huggingface.co/datasets/GalenChen430/AlgoEng-Results/tree/4d9fec68f10775327365a4ebb29748bac61ba5e3) to reproduce the paper tables. Only the 18 CSV files and `manifest.json` are downloaded. The `submissions/` archives and `provenance.json` are optional for source inspection.
 
 ```bash
 python -m pip install -r requirements/analysis.txt -r requirements/hub.txt
 RESULTS_REPO=GalenChen430/AlgoEng-Results
-RESULTS_SHA=e512bfd8f73f502a3b9f70ee49eca5ddb5f425d7
+RESULTS_SHA=4d9fec68f10775327365a4ebb29748bac61ba5e3
 python -m algoeng reproduce --repo-id "$RESULTS_REPO" --revision "$RESULTS_SHA" \
   --out .algoeng/hub-analysis
 ```
+
+This revision includes 176,047 tool calls from all 1,224 attempts in `evidence/tool_events.csv`. Join it to `analysis/activity.csv` on `task`, `model` and `trial`. The loader also accepts the original results snapshot, which includes tool events for five case studies. Both snapshots reproduce the same paper tables.
 
 Listing fetches only the task manifest and catalog. Preparation fetches the manifest and one ZIP per selected task. Reproduction reads only the results dataset. Hub downloads use the normal Hub cache. The CLI never uploads files or executes downloaded dataset scripts.
 
